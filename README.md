@@ -1,0 +1,1 @@
+# MKG-SHOPE-QR
