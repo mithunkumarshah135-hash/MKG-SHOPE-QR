@@ -1,0 +1,46 @@
+name: Build MKG Shop QR APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -q MKG_Shop_QR_Starter_v2.zip -d extracted
+          find extracted -name pubspec.yaml
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build APK
+        run: |
+          cd extracted
+          PROJECT_DIR=$(find . -name pubspec.yaml -printf '%h\n' | head -1)
+          cd "$PROJECT_DIR"
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MKG-Shop-QR-APK
+          path: extracted/**/build/app/outputs/flutter-apk/app-release.apk
+          
